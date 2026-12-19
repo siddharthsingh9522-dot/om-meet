@@ -103,6 +103,8 @@ var CONFIG = {
   SUBTITLE: "SIMPLIFYING MEETINGS",
   ORG_NAME: "Your Company Name",
   JITSI_DOMAIN: "meet.jit.si",     // apna server ho to yahan uska domain likho
+  EMBED: false,                    // false = meeting naye tab me khulegi (meet.jit.si ke liye)
+                                   // true  = page ke andar (sirf apna Jitsi server ho tab)
   ROOM_PREFIX: "mymeet-xk29q-",    // public server par apna unique prefix rakho
   SLIDES: [
     ["Meet face to face, from any branch","Head office, regions and branches on one video call, as if in the same room."],
@@ -146,7 +148,7 @@ setInterval(function(){show((si+1)%CONFIG.SLIDES.length)},5000);
 /* recent meetings */
 function load(){try{return JSON.parse(localStorage.getItem("recentMeetings")||"[]")}catch(e){return []}}
 function save(list){try{localStorage.setItem("recentMeetings",JSON.stringify(list.slice(0,8)))}catch(e){}}
-function fmtDur(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function fmtDur(s){if(!s)return "--:--";var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
 function render(){
   var box = $("list"); box.textContent = "";
   var list = load();
@@ -179,6 +181,14 @@ function start(name){
   name = clean(name) || randomName();
   currentRoom = name;
   var full = CONFIG.ROOM_PREFIX + name;
+  if(!CONFIG.EMBED){
+    var l = load().filter(function(m){return m.n!==name});
+    l.unshift({n:name,t:Date.now(),d:0}); save(l);
+    $("room-name").value = randomName();
+    render();
+    window.open("https://"+CONFIG.JITSI_DOMAIN+"/"+full,"_blank","noopener");
+    return;
+  }
   $("room").style.display = "block";
   $("err").style.display = "none";
   $("jitsi").textContent = "";
