@@ -1,167 +1,218 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Light Wars Duel</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Meet</title>
 <style>
-*{margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;box-sizing:border-box}
-html,body{height:100%;background:#06122e;color:#fff;font-family:"Arial Black",Impact,system-ui,sans-serif;overflow:hidden}
-#c{position:fixed;inset:0;width:100%;height:100%}
-#v{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
-#m{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:rgba(5,14,40,.92);overflow:auto}
-#m.h{display:none}
-h1{font-size:clamp(34px,9vw,64px);font-style:italic;line-height:.9;text-shadow:4px 4px 0 #0a1f5c}
-h1 b{background:#2bd36b;color:#0a1f5c;padding:0 8px;font-size:.55em;transform:skewX(-8deg);display:inline-block}
-#st{font:600 15px/1.4 system-ui,sans-serif;color:#cfe9ff;max-width:36ch;min-height:44px}
-.r{display:flex;gap:10px;align-items:center;justify-content:center}
-button,input{font:inherit;font-size:18px;border:0;border-radius:6px;padding:12px 22px}
-button{font-style:italic;color:#0a1f5c;background:#3fe0f0;box-shadow:0 4px 0 #1b8aa0}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #1b8aa0}
-button.g{background:#2bd36b;box-shadow:0 4px 0 #17803f}
-input{width:120px;text-align:center;color:#0a1f5c;background:#e8f6ff;user-select:text;-webkit-user-select:text}
-label{font:600 14px system-ui,sans-serif;color:#cfe9ff}
-#rm{display:none}
-#m.end .lob{display:none}#m.end #rm{display:block}
+:root{--blue:#3f4fd8;--blue-d:#2f3bb5;--bg:#fff;--text:#1f2340;--muted:#6b7090;--card:#eef1fb;--line:#dfe3f5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:var(--bg)}
+#home{display:flex;min-height:100%}
+.left{flex:1;background:radial-gradient(circle at 30% 20%,#1d4fd8,#0b2a9c 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;position:relative;overflow:hidden}
+.left::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:22px 22px}
+.hub{position:relative;width:min(420px,80%);aspect-ratio:1}
+.hub svg{width:100%;height:100%}
+.slide{position:relative;text-align:center;max-width:380px;margin-top:8px;min-height:90px}
+.slide h2{font-size:22px;margin-bottom:8px}
+.slide p{font-size:14px;opacity:.85;line-height:1.5}
+.dots{position:relative;display:flex;gap:8px;margin-top:14px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer}
+.dots i.on{background:#fff}
+.right{flex:1;display:flex;flex-direction:column;align-items:center;padding:48px 24px 16px}
+.panel{width:100%;max-width:400px;text-align:center}
+.logo{font-size:34px;font-weight:800;color:#0b3a8f;letter-spacing:.5px}
+.logo small{display:block;font-size:11px;font-weight:700;background:#d6202b;color:#fff;padding:2px 6px;margin-top:4px;letter-spacing:1px}
+h1{color:var(--blue);margin:26px 0 8px;font-size:28px}
+.org{color:var(--muted);font-size:15px}
+.tag{display:inline-block;background:var(--card);color:var(--blue);font-weight:600;font-size:14px;padding:9px 18px;border-radius:20px;margin-top:14px}
+.field{text-align:left;margin-top:32px}
+.field label{font-size:12px;color:var(--muted)}
+.field input{width:100%;padding:14px;margin-top:4px;border:2px solid var(--blue);border-radius:6px;background:var(--card);font-size:15px;color:var(--text);outline:none}
+.btn{width:100%;margin-top:14px;padding:15px;border:0;border-radius:6px;background:var(--blue);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--blue-d)}
+.recent{width:100%;max-width:400px;margin-top:34px;border:1px solid var(--line);border-radius:8px;padding:14px;text-align:left}
+.recent h3{font-size:13px;margin-bottom:12px}
+.item{background:var(--card);border-radius:6px;padding:10px 12px;margin-bottom:8px;cursor:pointer;display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted)}
+.item:hover{background:#e3e8fb}
+.item b{color:var(--blue);font-size:12px;flex:1;word-break:break-all}
+.item span{white-space:nowrap}
+.empty{font-size:12px;color:var(--muted);padding:6px 0}
+.foot{margin-top:auto;padding-top:20px;font-size:11px;color:var(--muted)}
+#room{display:none;position:fixed;inset:0;background:#111;z-index:10}
+#room .bar{position:absolute;top:0;left:0;right:0;height:0}
+#jitsi{position:absolute;inset:0}
+#err{display:none;position:absolute;inset:0;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px}
+#err a,#err button{color:#fff;background:var(--blue);border:0;padding:10px 18px;border-radius:6px;text-decoration:none;cursor:pointer;font-size:14px}
+@media(max-width:800px){.left{display:none}.right{padding-top:32px}}
 </style>
 </head>
 <body>
-<video id="v" muted playsinline autoplay></video>
-<canvas id="c"></canvas>
-<div id="m">
-  <h1>LIGHT WARS <b>DUEL</b></h1>
-  <p id="st">Dost ke saath real laser tag. Dono phone par ye page kholo, ek room banaye, doosra code se join kare.</p>
-  <div class="lob">
-    <div class="r"><button id="cr">ROOM BANAO</button></div>
-    <div class="r" style="margin-top:12px"><input id="cd" inputmode="numeric" maxlength="4" placeholder="Code"><button id="jn" class="g">JOIN</button></div>
-    <div class="r" style="margin-top:12px"><button id="so">SOLO TEST</button></div>
-    <label style="display:block;margin-top:14px"><input type="checkbox" id="vr" style="width:auto;padding:0"> VR mode (headset ke liye, do aankhein)</label>
-  </div>
-  <button id="rm">REMATCH</button>
+<div id="home">
+  <section class="left">
+    <div class="hub">
+      <svg viewBox="0 0 400 400" fill="none" stroke="#fff" stroke-width="2">
+        <g opacity=".25" stroke-dasharray="3 5"><circle cx="200" cy="200" r="150"/><path d="M200 70v60M200 270v60M70 200h60M270 200h60"/></g>
+        <circle cx="200" cy="55" r="30" fill="#1b3fc0"/><rect x="186" y="45" width="28" height="18" rx="2"/><path d="M180 70h40"/>
+        <circle cx="318" cy="110" r="30" fill="#1b3fc0"/><rect x="311" y="98" width="14" height="22" rx="7"/><path d="M306 112a12 12 0 0 0 24 0M318 124v6"/>
+        <circle cx="86" cy="110" r="30" fill="#1b3fc0"/><circle cx="80" cy="102" r="6"/><circle cx="96" cy="104" r="5"/><path d="M68 124c0-8 6-12 12-12s12 4 12 12M92 114c8 0 12 4 12 10"/>
+        <circle cx="62" cy="215" r="30" fill="#1b3fc0"/><path d="M48 202h28v18H64l-6 6v-6H48z"/>
+        <circle cx="338" cy="215" r="30" fill="#1b3fc0"/><rect x="324" y="203" width="28" height="18" rx="2"/><path d="M338 218v-8m-4 4l4-4 4 4M334 227h8"/>
+        <circle cx="90" cy="322" r="30" fill="#1b3fc0"/><rect x="78" y="311" width="24" height="22" rx="2"/><path d="M78 319h24M86 308v6M94 308v6"/>
+        <circle cx="200" cy="350" r="30" fill="#1b3fc0"/><rect x="186" y="341" width="18" height="18" rx="2"/><path d="M204 347l10-5v16l-10-5"/>
+        <circle cx="312" cy="322" r="30" fill="#1b3fc0"/><rect x="300" y="319" width="24" height="18" rx="3"/><path d="M306 319v-5a6 6 0 0 1 12 0v5"/>
+        <rect x="120" y="140" width="160" height="120" rx="10" fill="#2a56e0"/>
+        <rect x="130" y="150" width="68" height="48" rx="4" fill="#cfd9ff"/><rect x="202" y="150" width="68" height="48" rx="4" fill="#9fb4ff"/>
+        <rect x="130" y="202" width="68" height="48" rx="4" fill="#9fb4ff"/><rect x="202" y="202" width="68" height="48" rx="4" fill="#9fb4ff"/>
+        <g fill="#fff" stroke="none"><circle cx="164" cy="168" r="8"/><circle cx="236" cy="168" r="8"/><circle cx="164" cy="220" r="8"/><circle cx="236" cy="220" r="8"/><rect x="140" y="178" width="48" height="12" rx="6"/><rect x="212" y="178" width="48" height="12" rx="6"/><rect x="140" y="230" width="48" height="12" rx="6"/><rect x="212" y="230" width="48" height="12" rx="6"/></g>
+      </svg>
+    </div>
+    <div class="slide"><h2 id="sTitle"></h2><p id="sText"></p></div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section class="right">
+    <div class="panel">
+      <div class="logo"><span id="appName">My Meet</span><small id="appSub">SIMPLIFYING MEETINGS</small></div>
+      <h1>Welcome!</h1>
+      <div class="org" id="orgName">Your Company Name</div>
+      <div class="tag">Connect. Collaborate. Create.</div>
+      <div class="field">
+        <label for="room-name">Meeting name</label>
+        <input id="room-name" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="btn" id="startBtn">&#127909;&nbsp; Start meeting</button>
+    </div>
+    <div class="recent">
+      <h3>Recent meetings</h3>
+      <div id="list"></div>
+    </div>
+    <div class="foot" id="foot"></div>
+  </section>
 </div>
+
+<div id="room">
+  <div id="jitsi"></div>
+  <div id="err"><p id="errMsg"></p><a id="errLink" target="_blank" rel="noopener">Open in new tab</a><button id="backBtn">Back</button></div>
+</div>
+
 <script>
-const $=i=>document.getElementById(i),cv=$('c'),ctx=cv.getContext('2d'),v=$('v'),m=$('m');
-let W,H,state=0,boxes=[],bt=0,model=null,peer,conn,net=0,vr=false,down=false,cd=0,rec=0,fl=0,fl2=0,hm=0,solo=0,foe=100,S={cu:0,cv:0},me={hp:100,am:30,rl:0},ac;
-const cl=(a,b,c)=>Math.max(b,Math.min(c,a));
-function rs(){const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
-addEventListener('resize',rs);rs();
-const say=t=>$('st').innerHTML=t,vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-function A(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac}
-function tone(f,d,t,g){try{const a=A(),o=a.createOscillator(),k=a.createGain(),n=a.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(30,f/4),n+d);k.gain.setValueAtTime(g,n);k.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(k);k.connect(a.destination);o.start();o.stop(n+d)}catch(e){}}
-function shot(far){try{const a=A(),b=a.createBuffer(1,a.sampleRate*.14,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=far?.12:.4;s.connect(g);g.connect(a.destination);s.start();if(!far)tone(120,.12,'square',.12)}catch(e){}}
-const lib=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
-async function cam(){
-  A();try{await document.documentElement.requestFullscreen();screen.orientation&&screen.orientation.lock&&await screen.orientation.lock('landscape')}catch(e){}
-  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:960},height:{ideal:540}},audio:false});v.srcObject=s;await v.play();
-  if(!model&&!cam.l){cam.l=1;loadAI()}
-}
-async function loadAI(){
-  try{await lib('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await lib('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');model=await cocoSsd.load({base:'lite_mobilenet_v2'});det()}catch(e){model=0;loadAI.err=1}
-}
-async function det(){
-  if(model&&v.videoWidth&&state){try{const r=await model.detect(v,6,.4),w=v.videoWidth,h=v.videoHeight;boxes=r.filter(p=>p.class==='person').map(p=>({x:p.bbox[0]/w,y:p.bbox[1]/h,w:p.bbox[2]/w,h:p.bbox[3]/h}));bt=performance.now()}catch(e){}}
-  setTimeout(det,50)
-}
-function send(o){try{conn&&conn.open&&conn.send(o)}catch(e){}}
-function bind(c){conn=c;c.on('open',()=>{net=1;begin()});c.on('data',onMsg);c.on('close',()=>{net=0;state=0;m.className='';m.classList.remove('h');say('Dost disconnect ho gaya. Dobara room banao.')})}
-function onMsg(d){
-  if(d.t==='shot')shot(1);
-  else if(d.t==='hit'&&state===1){me.hp-=d.d;fl=1;vib(160);tone(130,.3,'sawtooth',.12);send({t:'hp',v:Math.max(0,me.hp)});if(me.hp<=0){send({t:'dead'});end('HAAR GAYE')}}
-  else if(d.t==='hp')foe=d.v;
-  else if(d.t==='dead'){foe=0;end('JEET GAYE!')}
-  else if(d.t==='reset')begin()
-}
-function begin(){me={hp:100,am:30,rl:0};foe=100;solo=0;state=1;fl=0;m.className='h'}
-function end(t){state=2;vib([100,60,200]);m.className='end';say(t+(net?'':'<br>Hits: '+solo));}
-$('rm').onclick=()=>{send({t:'reset'});begin()};
-async function host(){
-  const code=String(1000+Math.random()*9000|0);
-  peer=new Peer('lwduel'+code);
-  peer.on('open',()=>say('Room code: <span style="font-size:44px;color:#3fe0f0">'+code+'</span><br>Ye code dost ko do. Wo JOIN dabayega to game shuru.'));
-  peer.on('connection',bind);
-  peer.on('error',e=>{if(e.type==='unavailable-id')host();else say('Error: '+e.type)})
-}
-async function prep(){
-  say('Camera aur AI load ho raha hai…');
-  try{await cam();await lib('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');return 1}catch(e){say('Camera ya network nahi mila. Page HTTPS par kholo aur camera allow karo.');return 0}
-}
-$('cr').onclick=async()=>{if(await prep())host()};
-$('jn').onclick=async()=>{
-  const c=$('cd').value.trim();if(c.length<4){say('4 digit code daalo');return}
-  if(!await prep())return;say('Join ho raha hai…');
-  peer=new Peer();peer.on('open',()=>bind(peer.connect('lwduel'+c,{reliable:true})));
-  peer.on('error',e=>say(e.type==='peer-unavailable'?'Room nahi mila. Code check karo.':'Error: '+e.type))
+/* ======= SIRF YE CONFIG BADLO ======= */
+var CONFIG = {
+  APP_NAME: "My Meet",
+  SUBTITLE: "SIMPLIFYING MEETINGS",
+  ORG_NAME: "Your Company Name",
+  JITSI_DOMAIN: "meet.jit.si",     // apna server ho to yahan uska domain likho
+  ROOM_PREFIX: "mymeet-xk29q-",    // public server par apna unique prefix rakho
+  SLIDES: [
+    ["Meet face to face, from any branch","Head office, regions and branches on one video call, as if in the same room."],
+    ["Share your screen","Present reports and dashboards live to everyone on the call."],
+    ["Chat while you talk","Send messages and links without interrupting the meeting."],
+    ["Simple and secure","Start a meeting in one click and invite anyone with a link."]
+  ]
 };
-$('so').onclick=async()=>{if(await prep()){net=0;begin()}};
-$('vr').onchange=e=>vr=e.target.checked;
-function hit(){
-  if(performance.now()-bt>600)return null;
-  const vw=v.videoWidth,vh=v.videoHeight;
-  for(const b of boxes){const bx=b.x*vw,by=b.y*vh,bw=b.w*vw,bh=b.h*vh,g=bw*.1;
-    if(S.cu>bx-g&&S.cu<bx+bw+g&&S.cv>by-g&&S.cv<by+bh+g)return{b,head:S.cv<by+bh*.28}}
-  return null
+/* ==================================== */
+
+var WORDS = ["Reluctant","Bright","Silent","Rapid","Golden","Gentle","Brave","Calm","Clever","Eager","Fresh","Happy","Lucky","Noble","Proud","Quick","Smart","Steady","Sunny","Warm",
+  "Attitudes","Planets","Rivers","Mountains","Pilots","Engines","Gardens","Harbors","Lights","Bridges","Clouds","Horizons","Trails","Sparks","Waves","Winds","Stars","Roads","Tigers","Falcons",
+  "Exceed","Follow","Reach","Guide","Carry","Build","Share","Learn","Share","Unite","Create","Deliver","Explore","Handle","Lead","Move","Plan","Solve","Train","Watch"];
+var $ = function(id){return document.getElementById(id)};
+var api = null, startedAt = 0, currentRoom = "";
+
+document.title = CONFIG.APP_NAME;
+$("appName").textContent = CONFIG.APP_NAME;
+$("appSub").textContent = CONFIG.SUBTITLE;
+$("orgName").textContent = CONFIG.ORG_NAME;
+$("foot").textContent = CONFIG.ORG_NAME + " " + new Date().getFullYear() + " \u2013 All Rights Reserved";
+
+function randomName(){
+  var a = [0,20,40].map(function(o){return WORDS[o + Math.floor(Math.random()*20)]});
+  return a.join("");
 }
-function fire(){
-  const n=performance.now();if(state!==1||n<cd||me.rl>0)return;
-  if(me.am<=0){me.rl=1.2;return}
-  me.am--;cd=n+130;rec=1;fl2=1;shot(0);vib(18);send({t:'shot'});
-  const h=hit();if(h){hm=1;tone(950,.1,'sine',.1);if(net)send({t:'hit',d:h.head?50:25});else solo++}
-  if(me.am<=0)me.rl=1.2
+function clean(s){return (s||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,80)}
+
+/* slides */
+var si = 0, dots = $("dots");
+CONFIG.SLIDES.forEach(function(_,i){var d=document.createElement("i");d.onclick=function(){show(i)};dots.appendChild(d)});
+function show(i){
+  si = i;
+  $("sTitle").textContent = CONFIG.SLIDES[i][0];
+  $("sText").textContent = CONFIG.SLIDES[i][1];
+  Array.prototype.forEach.call(dots.children,function(d,k){d.className = k===i?"on":""});
 }
-function scene(x0,w,h,lock){
-  const c=ctx;c.save();c.translate(x0,0);c.beginPath();c.rect(0,0,w,h);c.clip();
-  const vw=v.videoWidth,vh=v.videoHeight;
-  if(vw){
-    const s=Math.max(w/vw,h/vh),ox=(w-vw*s)/2,oy=(h-vh*s)/2;c.drawImage(v,ox,oy,vw*s,vh*s);S.cu=(w/2-ox)/s;S.cv=(h/2-oy)/s;
-    if(state===1&&performance.now()-bt<600)for(const b of boxes){const X=ox+b.x*vw*s,Y=oy+b.y*vh*s,bw=b.w*vw*s,bh=b.h*vh*s,k=Math.min(bw,bh)*.18;c.strokeStyle=lock&&lock.b===b?'#ff3b5c':'rgba(63,224,240,.7)';c.lineWidth=lock&&lock.b===b?3:2;c.beginPath();
-      for(const[ax,ay,dx,dy]of[[X,Y,1,1],[X+bw,Y,-1,1],[X,Y+bh,1,-1],[X+bw,Y+bh,-1,-1]]){c.moveTo(ax+dx*k,ay);c.lineTo(ax,ay);c.lineTo(ax,ay+dy*k)}c.stroke()}
-  }else{c.fillStyle='#06122e';c.fillRect(0,0,w,h)}
-  const u=h/100,cx=w/2,cy=h/2;
-  // gun
-  const rx=rec*u*2.5,ry=rec*u*3;c.save();c.translate(rx,ry);
-  c.fillStyle='#1c1d22';c.beginPath();c.moveTo(w*.5,h);c.lineTo(w*.57,h*.8);c.lineTo(w*.8,h*.74);c.lineTo(w,h*.86);c.lineTo(w,h);c.fill();
-  c.fillStyle='#c9a977';c.beginPath();c.moveTo(w*.44,h);c.lineTo(w*.535,h*.78);c.lineTo(w*.66,h*.74);c.lineTo(w*.64,h);c.fill();
-  c.fillStyle='#8f7650';c.fillRect(w*.545,h*.74,w*.09,h*.05);
-  c.strokeStyle='#c9a977';c.lineWidth=u*1.6;c.strokeRect(w*.55,h*.56,w*.085,h*.19);c.fillStyle='rgba(255,60,60,.9)';c.beginPath();c.arc(w*.5925,h*.655,u*.5,0,6.3);c.fill();
-  if(fl2>0){c.fillStyle='rgba(255,220,120,'+fl2+')';c.beginPath();for(let i=0;i<10;i++){const a=i*.628,r=(i%2?u*4:u*9)*fl2;c.lineTo(w*.5+Math.cos(a)*r,h*.7+Math.sin(a)*r)}c.fill()}
-  c.restore();
-  // crosshair
-  c.strokeStyle=lock?'#ff3b5c':'#2bd36b';c.lineWidth=2;c.beginPath();c.arc(cx,cy,u*2.6,0,6.3);c.moveTo(cx-u*5,cy);c.lineTo(cx-u*3.2,cy);c.moveTo(cx+u*3.2,cy);c.lineTo(cx+u*5,cy);c.moveTo(cx,cy-u*5);c.lineTo(cx,cy-u*3.2);c.moveTo(cx,cy+u*3.2);c.lineTo(cx,cy+u*5);c.stroke();
-  if(hm>0){c.strokeStyle='rgba(255,255,255,'+hm+')';c.lineWidth=3;c.beginPath();c.moveTo(cx-u*3,cy-u*3);c.lineTo(cx+u*3,cy+u*3);c.moveTo(cx+u*3,cy-u*3);c.lineTo(cx-u*3,cy+u*3);c.stroke()}
-  if(fl>0){const g=c.createRadialGradient(cx,cy,h*.3,cx,cy,w*.6);g.addColorStop(0,'rgba(255,30,70,0)');g.addColorStop(1,'rgba(255,30,70,'+fl*.85+')');c.fillStyle=g;c.fillRect(0,0,w,h)}
-  // hud
-  c.textBaseline='middle';c.font='900 '+u*3.4+'px system-ui';c.textAlign='left';c.fillStyle='#fff';
-  const bw=w*.2;c.fillText('HP',w*.04,h*.09);c.fillStyle='#0008';c.fillRect(w*.04+u*6,h*.09-u*1.4,bw,u*2.8);c.fillStyle=me.hp>30?'#2bd36b':'#ff3b5c';c.fillRect(w*.04+u*6,h*.09-u*1.4,bw*Math.max(0,me.hp)/100,u*2.8);
-  c.fillStyle='#fff';c.fillText(me.rl>0?'RELOAD…':'AMMO '+me.am,w*.04,h*.93);
-  if(net){c.textAlign='right';c.fillText('DUSHMAN',w*.96-bw-u,h*.09);c.fillStyle='#0008';c.fillRect(w*.96-bw,h*.09-u*1.4,bw,u*2.8);c.fillStyle='#ff4fd8';c.fillRect(w*.96-bw,h*.09-u*1.4,bw*Math.max(0,foe)/100,u*2.8)}
-  else{c.textAlign='right';c.fillStyle='#fff';c.fillText('HITS '+solo,w*.96,h*.09)}
-  if(!model&&state){c.textAlign='center';c.font='600 '+u*3+'px system-ui';c.fillStyle='#ffd23f';c.fillText(loadAI.err?'AI load nahi hua, internet check karo':'Targeting AI load ho raha hai…',cx,h*.2)}
-  c.restore()
+show(0);
+setInterval(function(){show((si+1)%CONFIG.SLIDES.length)},5000);
+
+/* recent meetings */
+function load(){try{return JSON.parse(localStorage.getItem("recentMeetings")||"[]")}catch(e){return []}}
+function save(list){try{localStorage.setItem("recentMeetings",JSON.stringify(list.slice(0,8)))}catch(e){}}
+function fmtDur(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function render(){
+  var box = $("list"); box.textContent = "";
+  var list = load();
+  if(!list.length){var e=document.createElement("div");e.className="empty";e.textContent="No meetings yet.";box.appendChild(e);return}
+  list.forEach(function(m){
+    var d = new Date(m.t);
+    var row = document.createElement("div"); row.className="item";
+    var date = document.createElement("span");
+    date.textContent = d.toLocaleDateString("en-IN",{month:"short",day:"numeric",year:"numeric"})+"\n"+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+    date.style.whiteSpace="pre-line";
+    var name = document.createElement("b"); name.textContent = m.n;
+    var dur = document.createElement("span"); dur.textContent = fmtDur(m.d||0);
+    row.appendChild(date); row.appendChild(name); row.appendChild(dur);
+    row.onclick = function(){start(m.n)};
+    box.appendChild(row);
+  });
 }
-let last=performance.now();
-function loop(t){
-  const dt=Math.min(.05,(t-last)/1000);last=t;
-  rec=Math.max(0,rec-dt*8);fl=Math.max(0,fl-dt*1.6);fl2=Math.max(0,fl2-dt*9);hm=Math.max(0,hm-dt*3);
-  if(me.rl>0){me.rl-=dt;if(me.rl<=0)me.am=30}
-  if(down)fire();
-  ctx.fillStyle='#06122e';ctx.fillRect(0,0,W,H);
-  if(state){
-    const lk=state===1?hit():null;
-    if(vr){scene(0,W/2,H,lk);scene(W/2,W/2,H,lk);ctx.fillStyle='#000';ctx.fillRect(W/2-1,0,2,H)}else scene(0,W,H,lk);
-    if(!vr){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(W-70,10,60,30);ctx.fillStyle='#fff';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('VR',W-40,25)}
-    if(H>W){ctx.fillStyle='rgba(5,14,40,.95)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 22px system-ui';ctx.fillText('Phone ko landscape karo',W/2,H/2)}
-  }
-  requestAnimationFrame(loop)
+
+/* meeting */
+function loadApi(){
+  return new Promise(function(res,rej){
+    if(window.JitsiMeetExternalAPI) return res();
+    var s = document.createElement("script");
+    s.src = "https://"+CONFIG.JITSI_DOMAIN+"/external_api.js";
+    s.onload = res; s.onerror = function(){rej(new Error("load"))};
+    document.head.appendChild(s);
+  });
 }
-requestAnimationFrame(loop);
-addEventListener('pointerdown',e=>{
-  if(state!==1)return;
-  if(!vr&&e.clientX>W-70&&e.clientY<42){vr=true;return}
-  if(vr&&e.clientY<H*.14&&Math.abs(e.clientX-W/2)<W*.1){vr=false;return}
-  down=true;fire()
-});
-addEventListener('pointerup',()=>down=false);addEventListener('pointercancel',()=>down=false);
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){down=true}});addEventListener('keyup',()=>down=false);
+function start(name){
+  name = clean(name) || randomName();
+  currentRoom = name;
+  var full = CONFIG.ROOM_PREFIX + name;
+  $("room").style.display = "block";
+  $("err").style.display = "none";
+  $("jitsi").textContent = "";
+  var list = load().filter(function(m){return m.n!==name});
+  list.unshift({n:name,t:Date.now(),d:0}); save(list);
+  startedAt = Date.now();
+  loadApi().then(function(){
+    api = new JitsiMeetExternalAPI(CONFIG.JITSI_DOMAIN,{
+      roomName: full, parent: $("jitsi"), width:"100%", height:"100%",
+      configOverwrite:{prejoinPageEnabled:true, disableDeepLinking:true},
+      interfaceConfigOverwrite:{SHOW_JITSI_WATERMARK:false, SHOW_WATERMARK_FOR_GUESTS:false}
+    });
+    api.addListener("readyToClose", end);
+  }).catch(function(){
+    $("errMsg").textContent = "Meeting server load nahi hua. Neeche se naye tab me kholo.";
+    $("errLink").href = "https://"+CONFIG.JITSI_DOMAIN+"/"+full;
+    $("err").style.display = "flex";
+  });
+}
+function end(){
+  var secs = Math.round((Date.now()-startedAt)/1000);
+  var list = load();
+  for(var i=0;i<list.length;i++){ if(list[i].n===currentRoom){list[i].d=secs;break} }
+  save(list);
+  if(api){try{api.dispose()}catch(e){} api=null}
+  $("room").style.display = "none";
+  $("room-name").value = randomName();
+  render();
+}
+$("backBtn").onclick = end;
+$("startBtn").onclick = function(){start($("room-name").value)};
+$("room-name").addEventListener("keydown",function(e){if(e.key==="Enter")start(this.value)});
+$("room-name").value = randomName();
+render();
 </script>
 </body>
 </html>
