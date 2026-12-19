@@ -29,6 +29,14 @@ h1{color:var(--blue);margin:26px 0 8px;font-size:28px}
 .field{text-align:left;margin-top:32px}
 .field label{font-size:12px;color:var(--muted)}
 .field input{width:100%;padding:14px;margin-top:4px;border:2px solid var(--blue);border-radius:6px;background:var(--card);font-size:15px;color:var(--text);outline:none}
+.field.t{margin-top:14px}
+.tabs{display:flex;margin-top:28px;border-bottom:2px solid var(--line)}
+.tabs button{flex:1;padding:11px;border:0;background:none;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.invite{display:none;margin-top:14px;text-align:left;background:var(--card);border-radius:6px;padding:12px}
+.invite p{font-size:12px;color:var(--muted);margin-bottom:6px}
+.invite code{display:block;font-size:12px;word-break:break-all;color:var(--text);margin-bottom:8px}
+.invite button{border:0;background:var(--blue);color:#fff;padding:7px 14px;border-radius:5px;font-size:12px;cursor:pointer}
 .btn{width:100%;margin-top:14px;padding:15px;border:0;border-radius:6px;background:var(--blue);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
 .btn:hover{background:var(--blue-d)}
 .recent{width:100%;max-width:400px;margin-top:34px;border:1px solid var(--line);border-radius:8px;padding:14px;text-align:left}
@@ -77,11 +85,30 @@ h1{color:var(--blue);margin:26px 0 8px;font-size:28px}
       <h1>Welcome!</h1>
       <div class="org" id="orgName">Your Company Name</div>
       <div class="tag">Connect. Collaborate. Create.</div>
-      <div class="field">
-        <label for="room-name">Meeting name</label>
-        <input id="room-name" autocomplete="off" spellcheck="false">
+      <div class="tabs"><button id="tabCreate" class="on">Create meeting</button><button id="tabJoin">Join meeting</button></div>
+      <div class="field t">
+        <label for="user-name">Your name</label>
+        <input id="user-name" autocomplete="off" placeholder="e.g. Siddharth" style="border-color:var(--line)">
       </div>
-      <button class="btn" id="startBtn">&#127909;&nbsp; Start meeting</button>
+      <div id="paneCreate">
+        <div class="field t">
+          <label for="room-name">Meeting name</label>
+          <input id="room-name" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="btn" id="startBtn">&#127909;&nbsp; Start meeting</button>
+        <div class="invite" id="invite">
+          <p>Meeting start ho gayi. Ye link dusron ko bhejo:</p>
+          <code id="inviteLink"></code>
+          <button id="copyBtn">Copy invite link</button>
+        </div>
+      </div>
+      <div id="paneJoin" style="display:none">
+        <div class="field t">
+          <label for="join-input">Meeting code or link</label>
+          <input id="join-input" autocomplete="off" spellcheck="false" placeholder="Paste invite link or meeting name">
+        </div>
+        <button class="btn" id="joinBtn">&#128222;&nbsp; Join meeting</button>
+      </div>
     </div>
     <div class="recent">
       <h3>Recent meetings</h3>
@@ -186,7 +213,8 @@ function start(name){
     l.unshift({n:name,t:Date.now(),d:0}); save(l);
     $("room-name").value = randomName();
     render();
-    window.open("https://"+CONFIG.JITSI_DOMAIN+"/"+full,"_blank","noopener");
+    window.open("https://"+CONFIG.JITSI_DOMAIN+"/"+full+nameHash(),"_blank","noopener");
+    showInvite(name);
     return;
   }
   $("room").style.display = "block";
@@ -198,6 +226,7 @@ function start(name){
   loadApi().then(function(){
     api = new JitsiMeetExternalAPI(CONFIG.JITSI_DOMAIN,{
       roomName: full, parent: $("jitsi"), width:"100%", height:"100%",
+      userInfo:{displayName:userName()},
       configOverwrite:{prejoinPageEnabled:true, disableDeepLinking:true},
       interfaceConfigOverwrite:{SHOW_JITSI_WATERMARK:false, SHOW_WATERMARK_FOR_GUESTS:false}
     });
@@ -218,6 +247,46 @@ function end(){
   $("room-name").value = randomName();
   render();
 }
+function userName(){return ($("user-name").value||"").trim().slice(0,40)}
+function nameHash(){var n=userName();return n?"#userInfo.displayName="+encodeURIComponent(JSON.stringify(n)):""}
+function pageUrl(){return location.href.split(/[?#]/)[0]}
+function inviteUrl(n){return pageUrl()+"?join="+encodeURIComponent(n)}
+function showInvite(n){$("inviteLink").textContent=inviteUrl(n);$("invite").style.display="block";$("copyBtn").textContent="Copy invite link"}
+function parseRoom(v){
+  v=(v||"").trim();
+  try{
+    var u=new URL(v);
+    var j=u.searchParams.get("join"); if(j) return clean(j);
+    var seg=decodeURIComponent(u.pathname.split("/").filter(Boolean).pop()||"");
+    if(seg.indexOf(CONFIG.ROOM_PREFIX)===0) seg=seg.slice(CONFIG.ROOM_PREFIX.length);
+    return clean(seg);
+  }catch(e){}
+  return clean(v);
+}
+function tab(join){
+  $("paneCreate").style.display=join?"none":"block";
+  $("paneJoin").style.display=join?"block":"none";
+  $("tabCreate").className=join?"":"on";
+  $("tabJoin").className=join?"on":"";
+}
+$("tabCreate").onclick=function(){tab(false)};
+$("tabJoin").onclick=function(){tab(true)};
+$("joinBtn").onclick=function(){
+  var r=parseRoom($("join-input").value);
+  if(!r){$("join-input").focus();return}
+  start(r);
+};
+$("join-input").addEventListener("keydown",function(e){if(e.key==="Enter")$("joinBtn").onclick()});
+$("copyBtn").onclick=function(){
+  var t=$("inviteLink").textContent, b=this;
+  function ok(){b.textContent="Copied!"}
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){prompt("Copy this link:",t)})}
+  else{prompt("Copy this link:",t)}
+};
+try{$("user-name").value=localStorage.getItem("meetUserName")||""}catch(e){}
+$("user-name").addEventListener("input",function(){try{localStorage.setItem("meetUserName",this.value)}catch(e){}});
+var qj=new URLSearchParams(location.search).get("join");
+if(qj){tab(true);$("join-input").value=clean(qj);$("user-name").focus()}
 $("backBtn").onclick = end;
 $("startBtn").onclick = function(){start($("room-name").value)};
 $("room-name").addEventListener("keydown",function(e){if(e.key==="Enter")start(this.value)});
